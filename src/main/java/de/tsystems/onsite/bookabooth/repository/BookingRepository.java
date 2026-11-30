@@ -3,7 +3,6 @@ package de.tsystems.onsite.bookabooth.repository;
 import de.tsystems.onsite.bookabooth.domain.Booking;
 import de.tsystems.onsite.bookabooth.domain.Booth;
 import de.tsystems.onsite.bookabooth.domain.enumeration.BookingStatus;
-import de.tsystems.onsite.bookabooth.service.dto.ExhibitorDTO;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.*;
@@ -24,17 +23,12 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByStatusIn(List<BookingStatus> status);
 
     @Query(
-        "SELECT new de.tsystems.onsite.bookabooth.service.dto.ExhibitorDTO(" +
-        "c.name, " +
-        "c.logo, " +
-        "loc.location, " +
-        "booth.title, " +
-        "c.exhibitorList) " +
+        "SELECT b " +
         "FROM Booking b " +
-        "JOIN b.company c " +
-        "JOIN b.booth booth " +
-        "JOIN booth.location loc " +
+        "JOIN FETCH b.company c " +
+        "JOIN FETCH b.booth booth " +
+        "JOIN FETCH booth.location loc " +
         "WHERE b.status = de.tsystems.onsite.bookabooth.domain.enumeration.BookingStatus.CONFIRMED"
     )
-    List<ExhibitorDTO> findExhibitorsWithConfirmedBooking();
+    List<Booking> findExhibitorsWithConfirmedBooking();
 }

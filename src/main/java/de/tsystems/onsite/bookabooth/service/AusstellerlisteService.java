@@ -93,7 +93,20 @@ public class AusstellerlisteService {
     }
 
     public List<ExhibitorDTO> getExhibitorsWithConfirmedBooking() {
-        return bookingRepository.findExhibitorsWithConfirmedBooking();
+        return bookingRepository
+            .findExhibitorsWithConfirmedBooking()
+            .stream()
+            .map(
+                booking ->
+                    new ExhibitorDTO(
+                        booking.getCompany().getName(),
+                        booking.getCompany().getLogo(),
+                        booking.getBooth().getLocation().getLocation(),
+                        booking.getBooth().getTitle(),
+                        booking.getCompany().getExhibitorList()
+                    )
+            )
+            .collect(Collectors.toList());
     }
 
     public void createExhibitorsZip(List<ExhibitorDTO> exhibitors, OutputStream outputStream) throws IOException {

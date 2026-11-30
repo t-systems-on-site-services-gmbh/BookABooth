@@ -36,6 +36,10 @@ class StaticResourcesWebConfigurerTest {
         resourceHandlerRegistry = spy(new ResourceHandlerRegistry(applicationContext, servletContext));
         props = new JHipsterProperties();
         appProps = new ApplicationProperties();
+
+        appProps.setWorkDir("target");
+        appProps.setUploadFolder("uploads");
+
         staticResourcesWebConfiguration = spy(new StaticResourcesWebConfiguration(props, appProps));
     }
 
@@ -60,7 +64,7 @@ class StaticResourcesWebConfigurerTest {
 
         verify(staticResourcesWebConfiguration, times(1)).getCacheControl();
         verify(resourceHandlerRegistration, times(1)).setCacheControl(ccExpected);
-        verify(resourceHandlerRegistration, times(1)).addResourceLocations(RESOURCE_LOCATIONS);
+        verify(resourceHandlerRegistration, times(1)).addResourceLocations("file:" + appProps.getUploadFolderFull() + "/");
     }
 
     @Test
