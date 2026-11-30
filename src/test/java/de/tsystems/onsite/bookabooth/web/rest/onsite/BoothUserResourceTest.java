@@ -8,7 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.tsystems.onsite.bookabooth.domain.BoothUser;
+import de.tsystems.onsite.bookabooth.domain.PrivacyPolicy;
 import de.tsystems.onsite.bookabooth.repository.BoothUserRepository;
+import de.tsystems.onsite.bookabooth.repository.PrivacyPolicyRepository;
 import de.tsystems.onsite.bookabooth.service.dto.UserRegistrationDTO;
 import de.tsystems.onsite.bookabooth.service.mapper.BoothUserMapper;
 import de.tsystems.onsite.bookabooth.web.rest.BoothUserResource;
@@ -22,6 +24,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -60,6 +63,9 @@ class BoothUserResourceTest {
     private ObjectMapper om;
 
     @Autowired
+    private PrivacyPolicyRepository privacyPolicyRepository;
+
+    @Autowired
     private BoothUserRepository boothUserRepository;
 
     @Autowired
@@ -70,6 +76,13 @@ class BoothUserResourceTest {
 
     @Autowired
     private MockMvc restMockMvc;
+
+    @BeforeEach
+    void setUpPrivacyPolicy() {
+        PrivacyPolicy privacyPolicy = new PrivacyPolicy();
+        privacyPolicy.setFromDate(ZonedDateTime.now());
+        privacyPolicyRepository.saveAndFlush(privacyPolicy);
+    }
 
     @Test
     @Transactional
@@ -167,7 +180,7 @@ class BoothUserResourceTest {
         userRegistrationDTO.setLogin(name);
         userRegistrationDTO.setCompanyName(name + "-company");
         userRegistrationDTO.setEmail(name + "@onsite.de");
-        userRegistrationDTO.setPassword("password");
+        userRegistrationDTO.setPassword("TestPassword123!");
         userRegistrationDTO.setTermsAccepted(true);
         return userRegistrationDTO;
     }
