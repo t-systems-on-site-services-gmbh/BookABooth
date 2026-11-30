@@ -240,7 +240,7 @@ public class AccountResourceTest {
 
     @Test
     @Transactional
-    @WithMockUser(authorities = AuthoritiesConstants.USER)
+    @WithMockUser(username = TEST_USER_LOGIN, authorities = AuthoritiesConstants.USER)
     public void testUpdateProfileOverApi() throws Exception {
         // Verifizieren, dass Entities gespeichert wurden
         assertNotNull(testBoothUser.getId());

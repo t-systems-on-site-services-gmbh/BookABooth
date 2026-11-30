@@ -33,11 +33,11 @@ public class SystemDTO implements Serializable {
         this.enabled = enabled;
     }
 
-    public void setCancellationReimbursement(int reimbursement) {
+    public void setCancellationReimbursement(Integer reimbursement) {
         cancellationReimbursement = reimbursement;
     }
 
-    public int getCancellationReimbursement() {
+    public Integer getCancellationReimbursement() {
         return cancellationReimbursement;
     }
 
