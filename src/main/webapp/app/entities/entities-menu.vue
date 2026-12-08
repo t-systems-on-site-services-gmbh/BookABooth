@@ -24,6 +24,10 @@
       <font-awesome-icon icon="asterisk" />
       <span>Warteliste</span>
     </b-dropdown-item>
+    <b-dropdown-item to="/company">
+      <font-awesome-icon icon="asterisk" />
+      <span>Firmen</span>
+    </b-dropdown-item>
     <b-dropdown-item to="/privacy-policy">
       <font-awesome-icon icon="asterisk" />
       <span>Datenschutzerklärung aktualisieren</span>
