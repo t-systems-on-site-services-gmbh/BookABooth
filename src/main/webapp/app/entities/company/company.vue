@@ -1,56 +1,87 @@
 <template>
   <div>
     <h2 id="page-heading" data-cy="CompanyHeading">
-      <span id="company-heading">Companies</span>
-      <div class="d-flex justify-content-end">
-        <button class="btn btn-info mr-2" v-on:click="handleSyncList" :disabled="isFetching">
-          <font-awesome-icon icon="sync" :spin="isFetching"></font-awesome-icon> <span>Liste aktualisieren</span>
-        </button>
-        <router-link :to="{ name: 'CompanyCreate' }" custom v-slot="{ navigate }">
-          <button
-            @click="navigate"
-            id="jh-create-entity"
-            data-cy="entityCreateButton"
-            class="btn btn-primary jh-create-entity create-company"
-          >
-            <font-awesome-icon icon="plus"></font-awesome-icon>
-            <span>Company erstellen</span>
-          </button>
-        </router-link>
-      </div>
+      <span id="company-heading">Firmenverwaltung</span>
     </h2>
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info mr-2" v-on:click="handleSyncList" :disabled="isFetching">
+        <font-awesome-icon icon="sync" :spin="isFetching"></font-awesome-icon> <span>Liste aktualisieren</span>
+      </button>
+      <router-link :to="{ name: 'CompanyCreate' }" custom v-slot="{ navigate }">
+        <button
+          @click="navigate"
+          id="jh-create-entity"
+          data-cy="entityCreateButton"
+          class="btn btn-primary jh-create-entity create-company"
+        >
+          <font-awesome-icon icon="plus"></font-awesome-icon>
+          <span>Firma erstellen</span>
+        </button>
+      </router-link>
+    </div>
     <br />
     <div class="alert alert-warning" v-if="!isFetching && companies && companies.length === 0">
-      <span>Keine Companies gefunden</span>
+      <span>Keine Firmen gefunden</span>
     </div>
     <div class="table-responsive" v-if="companies && companies.length > 0">
-      <table class="table table-striped" aria-describedby="companies">
+      <table class="table table-striped" aria-labelledby="company-heading">
         <thead>
           <tr>
-            <th scope="row"><span>ID</span></th>
-            <th scope="row"><span>Name</span></th>
-            <th scope="row"><span>Mail</span></th>
-            <th scope="row"><span>Billing Address</span></th>
-            <th scope="row"><span>Logo</span></th>
-            <th scope="row"><span>Description</span></th>
-            <th scope="row"><span>Waiting List</span></th>
-            <th scope="row"><span>Exhibitor List</span></th>
-            <th scope="row"></th>
+            <th scope="col"><span>ID</span></th>
+            <th scope="col"><span>Firma</span></th>
+            <th scope="col"><span>Beschreibung</span></th>
+            <th scope="col"><span>Rechnungsanschrift</span></th>
+            <th scope="col" class="text-center"><span>Warteliste</span></th>
+            <th scope="col"><span>Freigabe Ausstellerliste</span></th>
+            <th scope="col"><span>Bemerkung</span></th>
+            <th scope="col"></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="company in companies" :key="company.id" data-cy="entityTable">
-            <td>
+            <td class="align-middle">
               <router-link :to="{ name: 'CompanyView', params: { companyId: company.id } }">{{ company.id }}</router-link>
             </td>
-            <td>{{ company.name }}</td>
-            <td>{{ company.mail }}</td>
-            <td>{{ company.billingAddress }}</td>
-            <td>{{ company.logo }}</td>
-            <td>{{ company.description }}</td>
-            <td>{{ company.waitingList }}</td>
-            <td>{{ company.exhibitorList }}</td>
-            <td class="text-right">
+            <td class="align-middle">
+              <div class="d-flex align-items-center">
+                <div class="company-logo border rounded bg-white shadow-sm mr-3">
+                  <font-awesome-icon icon="building" class="text-muted" />
+                  <img v-if="company.logo" :key="company.logo" :src="company.logo" alt="" loading="lazy" @error="onLogoError" />
+                </div>
+                <span>{{ company.name }}</span>
+              </div>
+            </td>
+            <td class="align-middle text-break">{{ company.description }}</td>
+            <td class="align-middle">
+              <div v-if="company.billingAddressRow1">{{ company.billingAddressRow1 }}</div>
+              <div v-if="company.billingAddressRow2">{{ company.billingAddressRow2 }}</div>
+              <div v-if="company.billingAddressRow3">{{ company.billingAddressRow3 }}</div>
+              <div v-if="company.billingAddressRow4">{{ company.billingAddressRow4 }}</div>
+              <div>{{ company.billingZipCode }} {{ company.billingCity }}</div>
+            </td>
+            <td class="align-middle">
+              <div class="d-flex justify-content-center">
+                <div class="custom-control custom-switch" style="transform: scale(1.25)">
+                  <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    :id="'waitingList-' + company.id"
+                    :checked="company.waitingList"
+                    :disabled="isFetching || company.id == null || updatingWaitingList.has(company.id)"
+                    :aria-label="'Warteliste: ' + company.name"
+                    @change="toggleWaitingList(company, $event)"
+                  />
+                  <label class="custom-control-label" :for="'waitingList-' + company.id"></label>
+                </div>
+              </div>
+            </td>
+            <td class="align-middle">
+              <span :class="company.exhibitorList ? 'text-success' : 'text-danger'">
+                {{ company.exhibitorList ? 'Ja' : 'Nein' }}
+              </span>
+            </td>
+            <td class="align-middle text-break">{{ company.comment }}</td>
+            <td class="text-right align-middle">
               <div class="btn-group">
                 <router-link
                   :to="{ name: 'CompanyView', params: { companyId: company.id } }"
@@ -68,13 +99,7 @@
                   <font-awesome-icon icon="pencil-alt"></font-awesome-icon>
                   <span class="d-none d-md-inline">Bearbeiten</span>
                 </router-link>
-                <b-button
-                  v-on:click="prepareRemove(company)"
-                  variant="danger"
-                  class="btn btn-sm"
-                  data-cy="entityDeleteButton"
-                  v-b-modal.removeEntity
-                >
+                <b-button v-on:click="prepareRemove(company)" variant="danger" class="btn btn-sm" data-cy="entityDeleteButton">
                   <font-awesome-icon icon="times"></font-awesome-icon>
                   <span class="d-none d-md-inline">Löschen</span>
                 </b-button>
@@ -89,7 +114,7 @@
         <span id="bookaboothApp.company.delete.question" data-cy="companyDeleteDialogHeading">Löschen bestätigen</span>
       </template>
       <div class="modal-body">
-        <p id="jhi-delete-company-heading">Soll Company {{ removeId }} wirklich dauerhaft gelöscht werden?</p>
+        <p id="jhi-delete-company-heading">Soll die Firma {{ removeId }} wirklich dauerhaft gelöscht werden?</p>
       </div>
       <template #modal-footer>
         <div>
@@ -110,3 +135,26 @@
 </template>
 
 <script lang="ts" src="./company.component.ts"></script>
+
+<style scoped>
+.company-logo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 90px;
+  width: 90px;
+  height: 64px;
+  overflow: hidden;
+}
+
+.company-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+  background-color: #fff;
+}
+</style>

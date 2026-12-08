@@ -12,13 +12,15 @@ export default defineComponent({
     const alertService = inject('alertService', () => useAlertService(), true);
 
     const companies: Ref<ICompany[]> = ref([]);
-
     const isFetching = ref(false);
+    const updatingWaitingList = ref(new Set<number>());
 
-    const clear = () => {};
+    const removeId = ref<number | null>(null);
+    const removeEntity = ref<{ show: () => void; hide: () => void } | null>(null);
 
-    const retrieveCompanys = async () => {
+    const retrieveCompanies = async () => {
       isFetching.value = true;
+
       try {
         const res = await companyService().retrieve();
         companies.value = res.data;
@@ -30,46 +32,87 @@ export default defineComponent({
     };
 
     const handleSyncList = () => {
-      retrieveCompanys();
+      retrieveCompanies();
     };
 
-    onMounted(async () => {
-      await retrieveCompanys();
-    });
-
-    const removeId: Ref<number> = ref(null);
-    const removeEntity = ref<any>(null);
     const prepareRemove = (instance: ICompany) => {
+      if (instance.id == null) {
+        return;
+      }
+
       removeId.value = instance.id;
-      removeEntity.value.show();
+      removeEntity.value?.show();
     };
+
     const closeDialog = () => {
-      removeEntity.value.hide();
+      removeEntity.value?.hide();
     };
+
     const removeCompany = async () => {
+      if (removeId.value == null) {
+        return;
+      }
+
       try {
         await companyService().delete(removeId.value);
-        const message = 'A Company is deleted with identifier ' + removeId.value;
-        alertService.showInfo(message, { variant: 'danger' });
+        const message = 'Die Firma mit der ID ' + removeId.value + ' wurde gelöscht.';
+        alertService.showSuccess(message);
         removeId.value = null;
-        retrieveCompanys();
+        retrieveCompanies();
         closeDialog();
       } catch (error) {
         alertService.showHttpError(error.response);
       }
     };
 
+    const onLogoError = (event: Event): void => {
+      if (event.target instanceof HTMLImageElement) {
+        event.target.hidden = true;
+      }
+    };
+
+    const toggleWaitingList = async (company: ICompany, event: Event) => {
+      const id = company.id;
+
+      if (id == null || updatingWaitingList.value.has(id)) {
+        return;
+      }
+
+      updatingWaitingList.value.add(id);
+
+      try {
+        const updated = await companyService().partialUpdate({
+          id,
+          waitingList: !company.waitingList,
+        });
+        company.waitingList = updated.waitingList;
+      } catch (error) {
+        if (event.target instanceof HTMLInputElement) {
+          event.target.checked = Boolean(company.waitingList);
+        }
+        alertService.showHttpError(error.response);
+      } finally {
+        updatingWaitingList.value.delete(id);
+      }
+    };
+
+    onMounted(async () => {
+      await retrieveCompanies();
+    });
+
     return {
       companies,
-      handleSyncList,
       isFetching,
-      retrieveCompanys,
-      clear,
+      updatingWaitingList,
       removeId,
       removeEntity,
+      retrieveCompanies,
+      handleSyncList,
       prepareRemove,
       closeDialog,
       removeCompany,
+      onLogoError,
+      toggleWaitingList,
     };
   },
 });
