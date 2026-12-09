@@ -94,7 +94,7 @@ public class AusstellerlisteService {
 
     public List<ExhibitorDTO> getExhibitorsWithConfirmedBooking() {
         return bookingRepository
-            .findExhibitorsWithConfirmedBooking()
+            .findConfirmedBookingWithCompany()
             .stream()
             .map(
                 booking ->
