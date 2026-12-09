@@ -30,5 +30,5 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
         "JOIN FETCH booth.location loc " +
         "WHERE b.status = de.tsystems.onsite.bookabooth.domain.enumeration.BookingStatus.CONFIRMED"
     )
-    List<Booking> findExhibitorsWithConfirmedBooking();
+    List<Booking> findConfirmedBookingWithCompany();
 }
