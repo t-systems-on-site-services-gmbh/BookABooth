@@ -46,7 +46,16 @@
               <div class="d-flex align-items-center">
                 <div class="company-logo border rounded bg-white shadow-sm mr-3">
                   <font-awesome-icon icon="building" class="text-muted" />
-                  <img v-if="company.logo" :key="company.logo" :src="company.logo" alt="" loading="lazy" @error="onLogoError" />
+                  <button
+                    v-if="company.logo"
+                    :key="company.logo"
+                    type="button"
+                    class="company-logo-button border-0 p-0"
+                    :aria-label="'Logo anzeigen: ' + company.name"
+                    @click="showLogo(company)"
+                  >
+                    <img :src="company.logo" alt="" loading="lazy" @error="onLogoError" />
+                  </button>
                 </div>
                 <span>{{ company.name }}</span>
               </div>
@@ -109,6 +118,11 @@
         </tbody>
       </table>
     </div>
+    <b-modal ref="logoModal" id="company-logo-modal" :title="selectedLogo?.name || 'Firmenlogo'" centered size="lg" hide-footer>
+      <div v-if="selectedLogo" class="text-center">
+        <img :src="selectedLogo.logo" :alt="selectedLogo.name || 'Firmenlogo'" class="company-logo-preview" />
+      </div>
+    </b-modal>
     <b-modal ref="removeEntity" id="removeEntity">
       <template #modal-title>
         <span id="bookaboothApp.company.delete.question" data-cy="companyDeleteDialogHeading">Löschen bestätigen</span>
@@ -148,13 +162,24 @@
   overflow: hidden;
 }
 
-.company-logo img {
+.company-logo-button {
   position: absolute;
   inset: 0;
+  background-color: #fff;
+  cursor: pointer;
+}
+
+.company-logo-button img {
   width: 100%;
   height: 100%;
   padding: 6px;
   object-fit: contain;
   background-color: #fff;
+}
+
+.company-logo-preview {
+  width: 100%;
+  height: 65vh;
+  object-fit: contain;
 }
 </style>

@@ -15,6 +15,9 @@ export default defineComponent({
     const isFetching = ref(false);
     const updatingWaitingList = ref(new Set<number>());
 
+    const selectedLogo = ref<ICompany | null>(null);
+    const logoModal = ref<{ show: () => void } | null>(null);
+
     const removeId = ref<number | null>(null);
     const removeEntity = ref<{ show: () => void; hide: () => void } | null>(null);
 
@@ -67,8 +70,22 @@ export default defineComponent({
 
     const onLogoError = (event: Event): void => {
       if (event.target instanceof HTMLImageElement) {
-        event.target.hidden = true;
+        const button = event.target.closest('button');
+        if (button) {
+          button.hidden = true;
+        } else {
+          event.target.hidden = true;
+        }
       }
+    };
+
+    const showLogo = (company: ICompany) => {
+      if (!company.logo) {
+        return;
+      }
+
+      selectedLogo.value = company;
+      logoModal.value?.show();
     };
 
     const toggleWaitingList = async (company: ICompany, event: Event) => {
@@ -111,6 +128,9 @@ export default defineComponent({
       prepareRemove,
       closeDialog,
       removeCompany,
+      selectedLogo,
+      logoModal,
+      showLogo,
       onLogoError,
       toggleWaitingList,
     };
