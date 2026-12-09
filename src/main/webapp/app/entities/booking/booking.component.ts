@@ -1,5 +1,7 @@
 import { computed, defineComponent, inject, onMounted, ref, type Ref } from 'vue';
 
+import { useRoute } from 'vue-router';
+
 import BookingService from './booking.service';
 import { type IBooking } from '@/shared/model/booking.model';
 import { useDateFormat } from '@/shared/composables';
@@ -26,7 +28,8 @@ export default defineComponent({
     const booths: Ref<IBooth[]> = ref([]);
 
     const isFetching = ref(false);
-    const searchQuery = ref('');
+    const route = useRoute();
+    const searchQuery = ref(typeof route?.query.company === 'string' ? route.query.company : '');
 
     const clear = () => {};
 

@@ -1,6 +1,8 @@
 import { defineComponent, inject, onMounted, ref, type Ref } from 'vue';
 
 import CompanyService from './company.service';
+import BookingService from '../booking/booking.service';
+import UserService from '../user/user.service';
 import { type ICompany } from '@/shared/model/company.model';
 import { useAlertService } from '@/shared/alert/alert.service';
 
@@ -9,9 +11,13 @@ export default defineComponent({
   name: 'Company',
   setup() {
     const companyService = inject('companyService', () => new CompanyService());
+    const bookingService = inject('bookingService', () => new BookingService());
+    const userService = inject('userService', () => new UserService());
     const alertService = inject('alertService', () => useAlertService(), true);
 
     const companies: Ref<ICompany[]> = ref([]);
+    const userCounts = ref<Record<number, number> | null>(null);
+    const bookingCounts = ref<Record<number, number> | null>(null);
     const isFetching = ref(false);
     const updatingWaitingList = ref(new Set<number>());
 
@@ -21,12 +27,44 @@ export default defineComponent({
     const removeId = ref<number | null>(null);
     const removeEntity = ref<{ show: () => void; hide: () => void } | null>(null);
 
+    const countByCompany = (entries: { company?: ICompany | null }[]): Record<number, number> => {
+      const counts: Record<number, number> = {};
+      for (const entry of entries) {
+        const id = entry.company?.id;
+        if (id != null) {
+          counts[id] = (counts[id] || 0) + 1;
+        }
+      }
+      return counts;
+    };
+
+    const retrieveCounts = async () => {
+      userCounts.value = null;
+      bookingCounts.value = null;
+
+      await Promise.all([
+        userService()
+          .retrieveBoothUsers()
+          .then(res => {
+            userCounts.value = countByCompany(res.data);
+          })
+          .catch(error => alertService.showHttpError(error.response)),
+        bookingService()
+          .retrieve()
+          .then(res => {
+            bookingCounts.value = countByCompany(res.data);
+          })
+          .catch(error => alertService.showHttpError(error.response)),
+      ]);
+    };
+
     const retrieveCompanies = async () => {
       isFetching.value = true;
 
       try {
         const res = await companyService().retrieve();
         companies.value = res.data;
+        await retrieveCounts();
       } catch (err) {
         alertService.showHttpError(err.response);
       } finally {
@@ -119,6 +157,8 @@ export default defineComponent({
 
     return {
       companies,
+      userCounts,
+      bookingCounts,
       isFetching,
       updatingWaitingList,
       removeId,

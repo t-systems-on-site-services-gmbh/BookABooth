@@ -42,6 +42,7 @@ import { faUsersCog } from '@fortawesome/free-solid-svg-icons/faUsersCog';
 import { faWrench } from '@fortawesome/free-solid-svg-icons/faWrench';
 import { faBuilding } from '@fortawesome/free-solid-svg-icons/faBuilding';
 import { faReceipt } from '@fortawesome/free-solid-svg-icons/faReceipt';
+import { faCalendar } from '@fortawesome/free-solid-svg-icons/faCalendar';
 import { faStore } from '@fortawesome/free-solid-svg-icons/faStore';
 import { faExternalLink } from '@fortawesome/free-solid-svg-icons/faExternalLink';
 import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons/faTriangleExclamation';
@@ -91,6 +92,7 @@ export function initFortAwesome(vue) {
     faWrench,
     faBuilding,
     faReceipt,
+    faCalendar,
     faStore,
     faExternalLink,
     faTriangleExclamation,

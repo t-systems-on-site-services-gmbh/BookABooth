@@ -31,6 +31,8 @@
             <th scope="col"><span>Firma</span></th>
             <th scope="col"><span>Beschreibung</span></th>
             <th scope="col"><span>Rechnungsanschrift</span></th>
+            <th scope="col" class="text-center"><span>Benutzer</span></th>
+            <th scope="col" class="text-center"><span>Buchungen</span></th>
             <th scope="col" class="text-center"><span>Warteliste</span></th>
             <th scope="col"><span>Freigabe Ausstellerliste</span></th>
             <th scope="col"><span>Bemerkung</span></th>
@@ -67,6 +69,16 @@
               <div v-if="company.billingAddressRow3">{{ company.billingAddressRow3 }}</div>
               <div v-if="company.billingAddressRow4">{{ company.billingAddressRow4 }}</div>
               <div>{{ company.billingZipCode }} {{ company.billingCity }}</div>
+            </td>
+            <td class="align-middle text-center text-nowrap">
+              <router-link :to="{ name: 'JhiUser', query: { company: company.name } }" class="font-weight-normal">
+                <font-awesome-icon icon="users" size="sm" /> {{ userCounts === null ? '—' : userCounts[company.id ?? -1] || 0 }}
+              </router-link>
+            </td>
+            <td class="align-middle text-center text-nowrap">
+              <router-link :to="{ name: 'Booking', query: { company: company.name } }" class="font-weight-normal">
+                <font-awesome-icon icon="calendar" size="sm" /> {{ bookingCounts === null ? '—' : bookingCounts[company.id ?? -1] || 0 }}
+              </router-link>
             </td>
             <td class="align-middle">
               <div class="d-flex justify-content-center">
