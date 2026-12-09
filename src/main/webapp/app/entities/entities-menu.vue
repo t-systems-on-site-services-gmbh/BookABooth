@@ -24,6 +24,10 @@
       <font-awesome-icon icon="asterisk" />
       <span>Warteliste</span>
     </b-dropdown-item>
+    <b-dropdown-item to="/admin/user-management">
+      <font-awesome-icon icon="asterisk" />
+      <span>Benutzer</span>
+    </b-dropdown-item>
     <b-dropdown-item to="/company">
       <font-awesome-icon icon="asterisk" />
       <span>Firmen</span>
