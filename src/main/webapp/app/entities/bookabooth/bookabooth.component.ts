@@ -139,8 +139,7 @@ export default defineComponent({
         const response = await axios.get('api/checklist');
         const checklist = response.data;
 
-        checklistIncomplete.value =
-          checklist.verified && checklist.address && checklist.logo && checklist.phoneNumber && checklist.companyDescription;
+        checklistIncomplete.value = checklist.verified && checklist.address && checklist.phoneNumber;
 
         boothId.value = checklist.boothId;
       } catch (error) {
