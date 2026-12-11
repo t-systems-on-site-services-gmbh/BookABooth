@@ -41,16 +41,13 @@
         'mb-0': true,
         'list-group-item': true,
         'list-group-item-action': true,
-        'list-group-item-success': checklist.address && checklist.logo && checklist.phoneNumber && checklist.companyDescription,
-        'list-group-item-danger': !(checklist.address && checklist.logo && checklist.phoneNumber && checklist.companyDescription),
+        'list-group-item-success': checklist.address && checklist.phoneNumber,
+        'list-group-item-danger': !(checklist.address && checklist.phoneNumber),
       }"
     >
       <div class="d-flex w-100 justify-content-between">
         <h5 class="mb-1">Kontaktdaten</h5>
-        <small
-          class="text-body-secondary"
-          v-text="checklist.address && checklist.logo && checklist.phoneNumber && checklist.companyDescription ? 'erledigt' : 'offen'"
-        ></small>
+        <small class="text-body-secondary" v-text="checklist.address && checklist.phoneNumber ? 'erledigt' : 'offen'"></small>
       </div>
       <div
         :class="{
@@ -71,7 +68,7 @@
       <div
         :class="{
           'list-group-item': true,
-          'list-group-item-danger': !checklist.logo,
+          'list-group-item-secondary': !checklist.logo,
           'list-group-item-success': checklist.logo,
           'mb-0': true,
           'font-weight-normal': true,
@@ -79,7 +76,7 @@
           'justify-content-between': true,
         }"
       >
-        <span class="text">Logo des Unternehmens</span
+        <span class="text">Logo des Unternehmens (optional)</span
         ><router-link :to="{ path: '/account/settings', hash: '#headingOne' }" v-if="!checklist.logo">
           <font-awesome-icon icon="arrow-right" />
         </router-link>
@@ -103,7 +100,7 @@
       <div
         :class="{
           'list-group-item': true,
-          'list-group-item-danger': !checklist.companyDescription,
+          'list-group-item-secondary': !checklist.companyDescription,
           'list-group-item-success': checklist.companyDescription,
           'mb-1': true,
           'font-weight-normal': true,
@@ -111,7 +108,7 @@
           'justify-content-between': true,
         }"
       >
-        <span class="text">Firmenkurzbeschreibung</span
+        <span class="text">Firmenkurzbeschreibung (optional)</span
         ><router-link :to="{ path: '/account/settings', hash: '#headingOne' }" v-if="!checklist.companyDescription">
           <font-awesome-icon icon="arrow-right" />
         </router-link>
@@ -138,11 +135,9 @@
       </p>
       <p v-else-if="!system.enabled">
         Die Standbuchung ist systemseitig nicht freigegeben.
-        <span v-if="!checklist.address || !checklist.logo || !checklist.phoneNumber || !checklist.companyDescription">
-          Nutzen Sie die Zeit, um Ihre Kontaktdaten zu komplettieren.
-        </span>
+        <span v-if="!checklist.address || !checklist.phoneNumber"> Nutzen Sie die Zeit, um Ihre Kontaktdaten zu komplettieren. </span>
       </p>
-      <p v-else-if="!checklist.address || !checklist.logo || !checklist.phoneNumber || !checklist.companyDescription">
+      <p v-else-if="!checklist.address || !checklist.phoneNumber">
         Bitte vervollständigen Sie Ihre Kontaktdaten, um einen Stand buchen zu können.
       </p>
       <p
