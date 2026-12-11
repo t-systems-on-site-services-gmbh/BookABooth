@@ -72,6 +72,6 @@ public class ChecklistDTO {
     }
 
     public boolean isMandatoryComplete() {
-        return verified && address && phoneNumber && logo && companyDescription;
+        return verified && address && phoneNumber;
     }
 }
