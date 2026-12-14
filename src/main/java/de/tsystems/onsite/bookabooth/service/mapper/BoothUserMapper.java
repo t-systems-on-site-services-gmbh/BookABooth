@@ -30,6 +30,7 @@ public interface BoothUserMapper extends EntityMapper<BoothUserDTO, BoothUser> {
     @Named("companyId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
+    @Mapping(target = "name", source = "name")
     CompanyDTO toDtoCompanyId(Company company);
 
     @Named("acceptedPrivacyPolicyId")
