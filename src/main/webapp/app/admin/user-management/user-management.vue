@@ -13,9 +13,23 @@
         </button>
       </router-link>
     </div>
-    <br />
-    <div v-if="!isLoading && !loadFailed && !users.length" class="alert alert-warning">Keine Benutzer gefunden</div>
-    <div class="table-responsive" v-if="users.length">
+    <div v-if="companyFilterId === null" class="d-flex justify-content-end my-3">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Nach Login, Name, E-Mail oder Firma suchen"
+        aria-label="Nach Login, Name, E-Mail oder Firma suchen"
+        v-model="searchQuery"
+      />
+    </div>
+    <div v-else class="d-flex align-items-center my-3">
+      <span class="text-muted mr-2">Firma: {{ companyFilterName }}</span>
+      <button type="button" class="close float-none" aria-label="Firmenfilter entfernen" @click="clearCompanyFilter">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div v-if="!isLoading && !loadFailed && !filteredUsers.length" class="alert alert-warning">Keine Benutzer gefunden</div>
+    <div class="table-responsive" v-if="filteredUsers.length">
       <table class="table table-striped" aria-labelledby="user-management-page-heading">
         <thead>
           <tr>
@@ -31,7 +45,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="user in users" :key="user.id" :id="user.login">
+          <tr v-for="user in filteredUsers" :key="user.id" :id="user.login">
             <td class="align-middle">
               <router-link :to="{ name: 'JhiUserView', params: { userId: user.login } }">{{ user.id }}</router-link>
             </td>

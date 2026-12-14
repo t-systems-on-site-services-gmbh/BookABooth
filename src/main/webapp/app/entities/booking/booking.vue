@@ -8,9 +8,20 @@
         </button>
       </div>
     </h2>
-    <br />
-    <div class="d-flex justify-content-end mb-3">
-      <input type="search" class="form-control" placeholder="Nach Unternehmen suchen" v-model="searchQuery" />
+    <div v-if="companyFilterId === null" class="d-flex justify-content-end my-3">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Nach Unternehmen suchen"
+        aria-label="Nach Unternehmen suchen"
+        v-model="searchQuery"
+      />
+    </div>
+    <div v-else class="d-flex align-items-center my-3">
+      <span class="text-muted mr-2">Firma: {{ companyFilterName }}</span>
+      <button type="button" class="close float-none" aria-label="Firmenfilter entfernen" @click="clearCompanyFilter">
+        <span aria-hidden="true">&times;</span>
+      </button>
     </div>
     <div class="alert alert-warning" v-if="!isFetching && bookings && filteredBookings.length === 0">
       <span>Keine Buchungen gefunden</span>

@@ -1,4 +1,4 @@
-import { defineComponent, inject, onMounted, ref, type Ref } from 'vue';
+import { computed, defineComponent, inject, onMounted, ref, type Ref } from 'vue';
 
 import CompanyService from './company.service';
 import BookingService from '../booking/booking.service';
@@ -16,6 +16,30 @@ export default defineComponent({
     const alertService = inject('alertService', () => useAlertService(), true);
 
     const companies: Ref<ICompany[]> = ref([]);
+
+    const searchQuery = ref('');
+    const filteredCompanies = computed(() => {
+      const query = searchQuery.value.trim().toLowerCase();
+      if (!query) {
+        return companies.value;
+      }
+      return companies.value.filter(company =>
+        [
+          company.name,
+          company.description,
+          [
+            company.billingAddressRow1,
+            company.billingAddressRow2,
+            company.billingAddressRow3,
+            company.billingAddressRow4,
+            company.billingZipCode,
+            company.billingCity,
+          ]
+            .filter(Boolean)
+            .join(' '),
+        ].some(value => value?.toLowerCase().includes(query)),
+      );
+    });
     const userCounts = ref<Record<number, number> | null>(null);
     const bookingCounts = ref<Record<number, number> | null>(null);
     const isFetching = ref(false);
@@ -156,6 +180,8 @@ export default defineComponent({
     });
 
     return {
+      searchQuery,
+      filteredCompanies,
       companies,
       userCounts,
       bookingCounts,

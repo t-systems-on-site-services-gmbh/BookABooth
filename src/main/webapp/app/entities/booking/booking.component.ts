@@ -1,6 +1,6 @@
 import { computed, defineComponent, inject, onMounted, ref, type Ref } from 'vue';
 
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import BookingService from './booking.service';
 import { type IBooking } from '@/shared/model/booking.model';
@@ -29,7 +29,21 @@ export default defineComponent({
 
     const isFetching = ref(false);
     const route = useRoute();
-    const searchQuery = ref(typeof route?.query.company === 'string' ? route.query.company : '');
+    const router = useRouter();
+    const searchQuery = ref(typeof route.query.company === 'string' ? route.query.company : '');
+    const companyFilterId = computed(() => (typeof route.query.companyId === 'string' ? route.query.companyId : null));
+    const companyFilterName = computed(
+      () =>
+        companies.value.find(company => String(company.id) === companyFilterId.value)?.name ||
+        route.query.companyName ||
+        companyFilterId.value,
+    );
+    const clearCompanyFilter = () => {
+      const query = { ...route.query };
+      delete query.companyId;
+      delete query.companyName;
+      return router.replace({ query });
+    };
 
     const clear = () => {};
 
@@ -59,13 +73,16 @@ export default defineComponent({
     });
 
     const filteredBookings = computed(() => {
-      if (!searchQuery.value) {
+      const query = searchQuery.value.trim().toLowerCase();
+      if (!query && companyFilterId.value === null) {
         return sortedBookings.value;
       }
       return sortedBookings.value.filter(booking => {
-        const company = companies.value.find(c => c.id === booking.company.id);
-        const companyName = company?.name?.toLowerCase();
-        return companyName && companyName.includes(searchQuery.value.toLowerCase());
+        if (companyFilterId.value !== null) {
+          return booking.company?.id != null && String(booking.company.id) === companyFilterId.value;
+        }
+        const company = companies.value.find(company => company.id === booking.company?.id);
+        return company?.name?.toLowerCase().includes(query);
       });
     });
 
@@ -121,6 +138,9 @@ export default defineComponent({
       companies,
       booths,
       searchQuery,
+      companyFilterId,
+      companyFilterName,
+      clearCompanyFilter,
     };
   },
 });

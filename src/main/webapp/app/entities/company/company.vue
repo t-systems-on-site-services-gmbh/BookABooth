@@ -19,11 +19,19 @@
         </button>
       </router-link>
     </div>
-    <br />
-    <div class="alert alert-warning" v-if="!isFetching && companies && companies.length === 0">
+    <div class="d-flex justify-content-end my-3">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Nach Firmenname, Beschreibung oder Rechnungsanschrift suchen"
+        aria-label="Nach Firmenname, Beschreibung oder Rechnungsanschrift suchen"
+        v-model="searchQuery"
+      />
+    </div>
+    <div class="alert alert-warning" v-if="!isFetching && filteredCompanies.length === 0">
       <span>Keine Firmen gefunden</span>
     </div>
-    <div class="table-responsive" v-if="companies && companies.length > 0">
+    <div class="table-responsive" v-if="filteredCompanies.length > 0">
       <table class="table table-striped" aria-labelledby="company-heading">
         <thead>
           <tr>
@@ -40,7 +48,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="company in companies" :key="company.id" data-cy="entityTable">
+          <tr v-for="company in filteredCompanies" :key="company.id" data-cy="entityTable">
             <td class="align-middle">
               <router-link :to="{ name: 'CompanyView', params: { companyId: company.id } }">{{ company.id }}</router-link>
             </td>
@@ -71,12 +79,18 @@
               <div>{{ company.billingZipCode }} {{ company.billingCity }}</div>
             </td>
             <td class="align-middle text-center text-nowrap">
-              <router-link :to="{ name: 'JhiUser', query: { company: company.name } }" class="font-weight-normal">
+              <router-link
+                :to="{ name: 'JhiUser', query: { companyId: company.id, companyName: company.name } }"
+                class="font-weight-normal"
+              >
                 <font-awesome-icon icon="users" size="sm" /> {{ userCounts === null ? '—' : userCounts[company.id ?? -1] || 0 }}
               </router-link>
             </td>
             <td class="align-middle text-center text-nowrap">
-              <router-link :to="{ name: 'Booking', query: { company: company.name } }" class="font-weight-normal">
+              <router-link
+                :to="{ name: 'Booking', query: { companyId: company.id, companyName: company.name } }"
+                class="font-weight-normal"
+              >
                 <font-awesome-icon icon="calendar" size="sm" /> {{ bookingCounts === null ? '—' : bookingCounts[company.id ?? -1] || 0 }}
               </router-link>
             </td>
