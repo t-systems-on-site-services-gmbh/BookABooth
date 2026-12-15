@@ -39,7 +39,6 @@ public class AdminUserDTO implements Serializable {
     @Size(max = 256)
     private String companyName;
 
-    @AssertTrue(message = "must be accepted")
     private boolean termsAccepted = false;
 
     private boolean activated = false;
