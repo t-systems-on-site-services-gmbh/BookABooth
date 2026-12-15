@@ -67,16 +67,20 @@
                     <img :src="company.logo" alt="" loading="lazy" @error="onLogoError" />
                   </button>
                 </div>
-                <span>{{ company.name }}</span>
+                <span class="clamped-text">{{ company.name }}</span>
               </div>
             </td>
-            <td class="align-middle text-break">{{ company.description }}</td>
             <td class="align-middle">
-              <div v-if="company.billingAddressRow1">{{ company.billingAddressRow1 }}</div>
-              <div v-if="company.billingAddressRow2">{{ company.billingAddressRow2 }}</div>
-              <div v-if="company.billingAddressRow3">{{ company.billingAddressRow3 }}</div>
-              <div v-if="company.billingAddressRow4">{{ company.billingAddressRow4 }}</div>
-              <div>{{ company.billingZipCode }} {{ company.billingCity }}</div>
+              <div class="clamped-text">{{ company.description }}</div>
+            </td>
+            <td class="align-middle">
+              <div class="clamped-text">
+                <div v-if="company.billingAddressRow1">{{ company.billingAddressRow1 }}</div>
+                <div v-if="company.billingAddressRow2">{{ company.billingAddressRow2 }}</div>
+                <div v-if="company.billingAddressRow3">{{ company.billingAddressRow3 }}</div>
+                <div v-if="company.billingAddressRow4">{{ company.billingAddressRow4 }}</div>
+                <div>{{ company.billingZipCode }} {{ company.billingCity }}</div>
+              </div>
             </td>
             <td class="align-middle text-center text-nowrap">
               <router-link
@@ -115,7 +119,9 @@
                 {{ company.exhibitorList ? 'Ja' : 'Nein' }}
               </span>
             </td>
-            <td class="align-middle text-break">{{ company.comment }}</td>
+            <td class="align-middle">
+              <div class="clamped-text">{{ company.comment }}</div>
+            </td>
             <td class="text-right align-middle">
               <div class="btn-group">
                 <router-link
@@ -177,6 +183,15 @@
 <script lang="ts" src="./company.component.ts"></script>
 
 <style scoped>
+.clamped-text {
+  display: -webkit-box;
+  min-width: 110px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
 .company-logo {
   position: relative;
   display: flex;
