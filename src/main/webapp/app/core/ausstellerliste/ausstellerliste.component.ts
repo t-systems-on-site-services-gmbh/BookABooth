@@ -16,6 +16,7 @@ export default defineComponent({
           ...company,
           booth: company.boothTitle || '',
           collapsed: true,
+          logoLoadFailed: false,
         }));
       } catch (error) {
         console.error('Fehler beim Laden der Daten:', error);
