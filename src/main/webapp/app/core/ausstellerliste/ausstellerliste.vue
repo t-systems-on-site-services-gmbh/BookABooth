@@ -15,7 +15,8 @@
             <div class="img-container">
               <img
                 :src="getLogoUrl(company.logo)"
-                v-if="company.logo"
+                v-if="company.logo && !company.logoLoadFailed"
+                @error="company.logoLoadFailed = true"
                 alt="Firmenlogo"
                 class="card-img-top p-3"
                 style="object-fit: contain; height: 150px"
@@ -27,7 +28,7 @@
             <div class="card-body d-flex flex-column">
               <h5 class="card-title">{{ company.name }}</h5>
               <div class="card-text">
-                <div v-if="company.description.length > 50">
+                <div v-if="(company.description?.length ?? 0) > 50">
                   <p v-if="company.collapsed">{{ company.description.substring(0, 50) }}...</p>
                   <p v-else>{{ company.description }}</p>
                   <button class="btn btn-link p-0" type="button" @click="toggleCollapse(company)">
