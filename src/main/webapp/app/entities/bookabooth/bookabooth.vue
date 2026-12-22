@@ -38,64 +38,79 @@
       <div class="alert alert-warning" v-if="!isFetching && booths && booths.length === 0">
         <span>Keine Stände gefunden</span>
       </div>
-      <div class="table-responsive col-md-9" v-if="booths && booths.length > 0">
-        <table class="table table-striped" aria-describedby="booths">
-          <thead>
-            <tr>
-              <th scope="row"><span>Name</span></th>
-              <th scope="row"><span>Deckenhöhe in m</span></th>
-              <th scope="row"><span>Ort</span></th>
-              <th scope="row"><span>Beschreibungen</span></th>
-              <th scope="row"><span>Preis</span></th>
-              <th scope="row"><span>Firma</span></th>
-              <th scope="row"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="booth in filteredBooths" :key="booth.id" data-cy="entityTable" :class="booth.id === boothId ? 'bg-warning' : ''">
-              <td>{{ booth.title }}</td>
-              <td>{{ booth.ceilingHeight }}</td>
-              <td>
-                <div v-if="booth.location">
-                  {{ locations.find(l => l.id == booth.location.id)?.location }}
-                </div>
-              </td>
-              <td>
-                <span v-for="(servicePackage, i) in booth.servicePackages" :key="servicePackage.id">
-                  {{ servicePackages.find(sp => sp.id == servicePackage.id)?.description }}
-                  <br />
-                </span>
-              </td>
-              <td>
-                <span>{{ formatCurrency(calculatePrice(booth)) }}</span>
-              </td>
-              <td>{{ booth.companyName }}</td>
-              <td class="text-right">
-                <div class="btn-group">
-                  <button
-                    v-if="booth.available"
-                    @click="displayConfirmationModal(booth)"
-                    class="btn btn-primary btn-sm edit"
-                    data-cy="entityEditButton"
-                    :disabled="
-                      !booth.available ||
-                      unavailableBooths?.find(b => b.id === booth.id) ||
-                      !isBookingAllowed ||
-                      (boothId != null && boothId > 0)
-                    "
-                  >
-                    <font-awesome-icon icon="store"></font-awesome-icon>
-                    <span class="d-none d-md-inline">Stand buchen</span>
-                  </button>
-                  <button v-else class="btn btn-light btn-sm" disabled>
-                    <font-awesome-icon icon="lock"></font-awesome-icon>
-                    <span class="d-none d-md-inline">Stand gesperrt</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="col-md-9" v-if="booths && booths.length > 0">
+        <div class="form-check mb-3 d-none d-md-block">
+          <input id="showOnlyAvailable" v-model="showOnlyAvailable" class="form-check-input" type="checkbox" />
+          <label class="form-check-label" for="showOnlyAvailable">Nur freie anzeigen</label>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-striped" aria-describedby="booths">
+            <thead>
+              <tr>
+                <th scope="row"><span>Name</span></th>
+                <th scope="row" class="d-none d-md-table-cell"><span>Deckenhöhe in m</span></th>
+                <th scope="row" class="d-none d-md-table-cell"><span>Ort</span></th>
+                <th scope="row" class="d-none d-md-table-cell"><span>Beschreibungen</span></th>
+                <th scope="row" class="d-none d-md-table-cell"><span>Preis</span></th>
+                <th scope="row"><span>Firma</span></th>
+                <th scope="row"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="booth in filteredBooths"
+                :key="booth.id"
+                data-cy="entityTable"
+                :class="{
+                  'booked-booth': booth.id === boothId,
+                  'available-booth': booth.id !== boothId && booth.available && !unavailableBooths.some(b => b.id === booth.id),
+                }"
+              >
+                <td>{{ booth.title }}</td>
+                <td class="d-none d-md-table-cell">{{ booth.ceilingHeight }}</td>
+                <td class="d-none d-md-table-cell">
+                  <div v-if="booth.location">
+                    {{ locations.find(l => l.id == booth.location.id)?.location }}
+                  </div>
+                </td>
+                <td class="d-none d-md-table-cell">
+                  <span v-for="servicePackage in booth.servicePackages" :key="servicePackage.id">
+                    {{ servicePackages.find(sp => sp.id == servicePackage.id)?.description }}
+                    <br />
+                  </span>
+                </td>
+                <td class="d-none d-md-table-cell">
+                  <span>{{ formatCurrency(calculatePrice(booth)) }}</span>
+                </td>
+                <td>{{ booth.companyName }}</td>
+                <td class="text-right">
+                  <div class="btn-group">
+                    <button
+                      v-if="booth.available"
+                      @click="displayConfirmationModal(booth)"
+                      class="btn btn-primary btn-sm edit"
+                      data-cy="entityEditButton"
+                      :disabled="
+                        !booth.available ||
+                        unavailableBooths?.find(b => b.id === booth.id) ||
+                        !isBookingAllowed ||
+                        (boothId != null && boothId > 0)
+                      "
+                    >
+                      <font-awesome-icon icon="store"></font-awesome-icon>
+                      <span class="d-none d-md-inline">Stand buchen</span>
+                    </button>
+                    <button v-else class="btn btn-light btn-sm" disabled>
+                      <font-awesome-icon icon="lock"></font-awesome-icon>
+                      <span class="d-none d-md-inline">Stand gesperrt</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -159,5 +174,13 @@
   @media (min-width: 768px) {
     width: 25%;
   }
+}
+
+.available-booth > td {
+  background-color: #e8f5e9;
+}
+
+.booked-booth > td {
+  background-color: #fff3cd;
 }
 </style>

@@ -49,6 +49,7 @@ export default defineComponent({
     const confirmConditions = ref(false);
     const confirmSafety = ref(false);
     const bookedBoothLocation = ref('');
+    const showOnlyAvailable = ref(false);
 
     const getMyBooking = async () => {
       isFetching.value = true;
@@ -102,7 +103,7 @@ export default defineComponent({
     };
 
     const calculatePrice = (booth: IBooth) => {
-      var boothPrice = 0;
+      let boothPrice = 0;
       booth.servicePackages.forEach((servicePackage: { id: number }) => {
         boothPrice += servicePackages.value.find(sp => sp.id === servicePackage.id).price;
       });
@@ -163,10 +164,13 @@ export default defineComponent({
     });
 
     const filteredBooths = computed(() => {
-      if (selectedLocation.value) {
-        return booths.value.filter(booth => booth.location?.id === selectedLocation.value.id);
-      }
-      return booths.value;
+      return booths.value.filter(booth => {
+        const matchesLocation = !selectedLocation.value || booth.location?.id === selectedLocation.value.id;
+
+        const isAvailable = booth.available && !unavailableBooths.value.some(b => b.id === booth.id);
+
+        return matchesLocation && (!showOnlyAvailable.value || isAvailable);
+      });
     });
 
     // filter for service packages that have an entry for booths
@@ -194,6 +198,7 @@ export default defineComponent({
       locations,
       servicePackages,
       filteredBooths,
+      showOnlyAvailable,
       selectedLocation,
       selectedBooth,
       currentBooking,
