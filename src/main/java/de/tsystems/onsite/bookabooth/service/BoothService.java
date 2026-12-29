@@ -141,7 +141,14 @@ public class BoothService {
      */
     public void delete(Long id) {
         log.debug("Request to delete Booth : {}", id);
-        boothRepository.deleteById(id);
+
+        Booth booth = boothRepository.findById(id).orElseThrow(() -> new BadRequestException("The booth does not exist in the repository"));
+
+        List<Long> servicePackageIds = booth.getServicePackages().stream().map(servicePackage -> servicePackage.getId()).toList();
+
+        servicePackageService.removeBooth(servicePackageIds, booth);
+
+        boothRepository.delete(booth);
     }
 
     /**
